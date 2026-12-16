@@ -153,7 +153,11 @@ public class HewanService {
         }
         try {
             // Koma maupun titik diterima sebagai pemisah desimal, misalnya 3,2 atau 3.2
-            return Double.parseDouble(teks.trim().replace(',', '.'));
+            double berat = Double.parseDouble(teks.trim().replace(',', '.'));
+            if (!Double.isFinite(berat) || berat > 500) {
+                throw new ValidasiException("Berat harus berupa angka antara 0 dan 500 kg");
+            }
+            return berat;
         } catch (NumberFormatException e) {
             throw new ValidasiException("Berat harus berupa angka, misalnya 3,2");
         }
