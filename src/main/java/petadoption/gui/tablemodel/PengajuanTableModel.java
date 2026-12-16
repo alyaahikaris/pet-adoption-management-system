@@ -37,7 +37,7 @@ public class PengajuanTableModel extends AbstractTableModel {
         return switch (column) {
             case 0 -> p.getId();
             case 1 -> p.getAdopter().getNama();
-            case 2 -> p.getHewan().getNama();
+            case 2 -> p.getHewan().getNama() + " (" + p.getHewan().getJenis() + ")";
             case 3 -> p.getTanggalPengajuan();
             case 4 -> p.getStatus();
             case 5 -> p.getAlasanPenolakan() == null ? "-" : p.getAlasanPenolakan();

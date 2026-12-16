@@ -71,9 +71,9 @@ public class MenuUtamaFrame extends JFrame {
     }
 
     private void pasangEvent() {
-        btnHewan.addActionListener(e -> new HewanFrame().setVisible(true));
-        btnAdopter.addActionListener(e -> new AdopterFrame().setVisible(true));
-        btnPengajuan.addActionListener(e -> new PengajuanFrame().setVisible(true));
+        btnHewan.addActionListener(e -> bukaForm(new HewanFrame()));
+        btnAdopter.addActionListener(e -> bukaForm(new AdopterFrame()));
+        btnPengajuan.addActionListener(e -> bukaForm(new PengajuanFrame()));
 
         // Statistik dimuat ulang setiap kali menu utama kembali aktif
         addWindowListener(new WindowAdapter() {
@@ -84,6 +84,16 @@ public class MenuUtamaFrame extends JFrame {
         });
     }
 
+    // Membuka form lain; saat form itu ditutup, ringkasan di menu utama ikut diperbarui
+    private void bukaForm(JFrame form) {
+       form.addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosed(WindowEvent e) {
+             muatStatistik();
+            }
+        });
+        form.setVisible(true);
+    }
     private void muatStatistik() {
         Map<StatusHewan, Integer> jumlah = hewanService.hitungPerStatus();
         lblTersedia.setText("Hewan tersedia: " + jumlah.get(StatusHewan.TERSEDIA));
