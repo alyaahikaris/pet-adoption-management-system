@@ -1,6 +1,8 @@
 package petadoption.service;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 import petadoption.exception.DataDuplikatException;
 import petadoption.exception.DataTidakDitemukanException;
@@ -15,6 +17,8 @@ public class AdopterService {
     private final Repository<Adopter> repo;
     private final Repository<PengajuanAdopsi> pengajuanRepo;
     private final IdGenerator idGenerator = new IdGenerator("A");
+    // HashSet: cek NIK kembar cukup dengan contains(), tanpa memeriksa adopter satu per satu
+    private final Set<String> nikTerdaftar = new HashSet<>();
 
     public AdopterService(Repository<Adopter> repo, Repository<PengajuanAdopsi> pengajuanRepo) {
         this.repo = repo;
@@ -29,9 +33,12 @@ public class AdopterService {
         } catch (IllegalArgumentException e) {
             throw new ValidasiException(e);
         }
-        pastikanNikBelumDipakai(nik, null);
+        if (nikTerdaftar.contains(adopter.getNik())) {
+            throw new DataDuplikatException("NIK " + nik + " sudah terdaftar");
+        }
         idGenerator.konfirmasi();
         repo.simpan(adopter);
+        nikTerdaftar.add(adopter.getNik());
         return adopter;
     }
 
@@ -45,8 +52,14 @@ public class AdopterService {
         } catch (IllegalArgumentException e) {
             throw new ValidasiException(e);
         }
-        pastikanNikBelumDipakai(nik, id);
+        String nikLama = adopter.getNik();
+        // NIK milik adopter itu sendiri tidak dianggap kembar
+        if (!nik.equals(nikLama) && nikTerdaftar.contains(nik)) {
+            throw new DataDuplikatException("NIK " + nik + " sudah terdaftar");
+        }
         adopter.setNik(nik);
+        nikTerdaftar.remove(nikLama);
+        nikTerdaftar.add(nik);
         adopter.setNama(nama);
         adopter.setNoTelepon(noTelepon);
         adopter.setAlamat(alamat);
@@ -63,6 +76,7 @@ public class AdopterService {
                     + " tidak bisa dihapus karena memiliki data pengajuan");
         }
         repo.hapus(id);
+        nikTerdaftar.remove(adopter.getNik());
     }
 
     public Adopter cariById(String id) throws DataTidakDitemukanException {
@@ -88,15 +102,5 @@ public class AdopterService {
         return pengajuanRepo.semua().stream()
                 .anyMatch(p -> p.getAdopter() == adopter
                         && p.getStatus() == StatusPengajuan.MENUNGGU);
-    }
-
-    private void pastikanNikBelumDipakai(String nik, String idDikecualikan)
-            throws DataDuplikatException {
-        for (Adopter a : repo.semua()) {
-            if (a.getNik().equals(nik) && !a.getId().equals(idDikecualikan)) {
-                throw new DataDuplikatException("NIK " + nik
-                        + " sudah terdaftar atas nama " + a.getNama());
-            }
-        }
     }
 }

@@ -10,6 +10,7 @@ import petadoption.model.enums.JenisKelamin;
 import petadoption.repository.InMemoryRepository;
 import petadoption.repository.Repository;
 import petadoption.service.AdopterService;
+import petadoption.service.HewanFactory;
 import petadoption.service.HewanService;
 import petadoption.service.PengajuanService;
 
@@ -26,7 +27,7 @@ public class AppContext {
         Repository<Adopter> adopterRepo = new InMemoryRepository<>();
         Repository<PengajuanAdopsi> pengajuanRepo = new InMemoryRepository<>();
 
-        hewanService = new HewanService(hewanRepo);
+        hewanService = new HewanService(hewanRepo, new HewanFactory());
         adopterService = new AdopterService(adopterRepo, pengajuanRepo);
         pengajuanService = new PengajuanService(pengajuanRepo, hewanService, adopterService);
 
@@ -49,22 +50,22 @@ public class AppContext {
     private void isiDataContoh() {
         try {
             Hewan milo = hewanService.tambahHewan(JenisHewan.KUCING, "Milo",
-                    JenisKelamin.JANTAN, 8, 3.2);
+                    JenisKelamin.JANTAN, "8", "3.2");
             hewanService.catatVaksin(milo.getId(), LocalDate.now().minusMonths(2));
             Hewan bruno = hewanService.tambahHewan(JenisHewan.ANJING, "Bruno",
-                    JenisKelamin.JANTAN, 14, 12.5);
+                    JenisKelamin.JANTAN, "14", "12.5");
             Hewan coco = hewanService.tambahHewan(JenisHewan.KELINCI, "Coco",
-                    JenisKelamin.BETINA, 5, 1.4);
+                    JenisKelamin.BETINA, "5", "1.4");
             hewanService.tambahHewan(JenisHewan.HAMSTER, "Mochi",
-                    JenisKelamin.BETINA, 3, 0.12);
+                    JenisKelamin.BETINA, "3", "0.12");
             hewanService.tambahHewan(JenisHewan.BURUNG, "Kiwi",
-                    JenisKelamin.JANTAN, 10, 0.3);
+                    JenisKelamin.JANTAN, "10", "0.3");
             hewanService.tambahHewan(JenisHewan.IKAN, "Nemo",
-                    JenisKelamin.JANTAN, 6, 0.05);
+                    JenisKelamin.JANTAN, "6", "0.05");
             hewanService.tambahHewan(JenisHewan.ULAR, "Slinky",
-                    JenisKelamin.BETINA, 20, 1.8);
+                    JenisKelamin.BETINA, "20", "1.8");
             hewanService.tambahHewan(JenisHewan.KURA_KURA, "Toto",
-                    JenisKelamin.JANTAN, 36, 2.0);
+                    JenisKelamin.JANTAN, "36", "2.0");
             hewanService.tambahCatatanMedis(bruno.getId(), LocalDate.now().minusWeeks(1),
                     "Pemeriksaan umum", "Kondisi sehat");
 
