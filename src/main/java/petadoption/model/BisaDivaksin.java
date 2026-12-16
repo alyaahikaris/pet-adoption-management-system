@@ -1,4 +1,4 @@
-package petadoption.model.enums;
+package petadoption.model;
 
 import java.time.LocalDate;
 

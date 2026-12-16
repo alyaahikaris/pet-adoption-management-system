@@ -1,4 +1,4 @@
-package petadoption.model.enums;
+package petadoption.model;
 
 public interface Identifiable {
     String getId();
