@@ -137,7 +137,11 @@ public class HewanService {
             throw new ValidasiException("Umur wajib diisi");
         }
         try {
-            return Integer.parseInt(teks.trim());
+            int umur = Integer.parseInt(teks.trim());
+            if (umur > 600) {
+                throw new ValidasiException("Umur maksimal 600 bulan");
+            }
+            return umur;
         } catch (NumberFormatException e) {
             throw new ValidasiException("Umur harus berupa angka bulat (dalam bulan)");
         }
