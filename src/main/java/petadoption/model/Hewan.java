@@ -77,6 +77,8 @@ public abstract class Hewan implements Identifiable {
         this.beratKg = beratKg;
     }
 
+    public StatusHewan getStatus() { return status; }
+
     public void setStatus(StatusHewan status) {
         if (status == null) {
             throw new IllegalArgumentException("Status tidak boleh kosong");
