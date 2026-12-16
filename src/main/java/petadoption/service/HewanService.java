@@ -13,43 +13,42 @@ import petadoption.model.Hewan;
 import petadoption.model.enums.JenisHewan;
 import petadoption.model.enums.JenisKelamin;
 import petadoption.model.enums.StatusHewan;
-import petadoption.model.hewan.Anjing;
-import petadoption.model.hewan.Burung;
-import petadoption.model.hewan.Hamster;
-import petadoption.model.hewan.Ikan;
-import petadoption.model.hewan.Kelinci;
-import petadoption.model.hewan.Kucing;
-import petadoption.model.hewan.KuraKura;
-import petadoption.model.hewan.Ular;
 import petadoption.repository.Repository;
 
 public class HewanService {
 
     private final Repository<Hewan> repo;
+    private final HewanFactory factory;
     private final IdGenerator idGenerator = new IdGenerator("H");
 
-    public HewanService(Repository<Hewan> repo) {
+    public HewanService(Repository<Hewan> repo, HewanFactory factory) {
         this.repo = repo;
+        this.factory = factory;
     }
 
+    // Umur dan berat diterima sebagai teks dari form, konversi angkanya dilakukan di service
     public Hewan tambahHewan(JenisHewan jenis, String nama, JenisKelamin jenisKelamin,
-                             int umurBulan, double beratKg) throws ValidasiException {
-        Hewan hewan = buatHewan(idGenerator.lihatBerikutnya(), jenis, nama,
-                jenisKelamin, umurBulan, beratKg);
+                             String umurBulan, String beratKg) throws ValidasiException {
+        int umur = parseUmur(umurBulan);
+        double berat = parseBerat(beratKg);
+        Hewan hewan = factory.buat(jenis, idGenerator.lihatBerikutnya(), nama,
+                jenisKelamin, umur, berat);
         idGenerator.konfirmasi();
         repo.simpan(hewan);
         return hewan;
     }
 
     public Hewan ubahHewan(String id, String nama, JenisKelamin jenisKelamin,
-                           int umurBulan, double beratKg)
+                           String umurBulan, String beratKg)
             throws DataTidakDitemukanException, ValidasiException {
         Hewan hewan = cariById(id);
-        buatHewan(id, hewan.getJenis(), nama, jenisKelamin, umurBulan, beratKg);
+        int umur = parseUmur(umurBulan);
+        double berat = parseBerat(beratKg);
+        factory.buat(hewan.getJenis(), id, nama, jenisKelamin, umur, berat);
         hewan.setNama(nama);
         hewan.setJenisKelamin(jenisKelamin);
-        hewan.setUmurBulan(umurBulan);
-        hewan.setBeratKg(beratKg);
+        hewan.setUmurBulan(umur);
+        hewan.setBeratKg(berat);
         return hewan;
     }
 
@@ -133,25 +132,26 @@ public class HewanService {
         }
     }
 
-    private Hewan buatHewan(String id, JenisHewan jenis, String nama,
-                            JenisKelamin jenisKelamin, int umurBulan, double beratKg)
-            throws ValidasiException {
-        if (jenis == null) {
-            throw new ValidasiException("Jenis hewan wajib dipilih");
+    private int parseUmur(String teks) throws ValidasiException {
+        if (teks == null || teks.isBlank()) {
+            throw new ValidasiException("Umur wajib diisi");
         }
         try {
-            return switch (jenis) {
-                case KUCING -> new Kucing(id, nama, jenisKelamin, umurBulan, beratKg);
-                case ANJING -> new Anjing(id, nama, jenisKelamin, umurBulan, beratKg);
-                case KELINCI -> new Kelinci(id, nama, jenisKelamin, umurBulan, beratKg);
-                case HAMSTER -> new Hamster(id, nama, jenisKelamin, umurBulan, beratKg);
-                case BURUNG -> new Burung(id, nama, jenisKelamin, umurBulan, beratKg);
-                case IKAN -> new Ikan(id, nama, jenisKelamin, umurBulan, beratKg);
-                case ULAR -> new Ular(id, nama, jenisKelamin, umurBulan, beratKg);
-                case KURA_KURA -> new KuraKura(id, nama, jenisKelamin, umurBulan, beratKg);
-            };
-        } catch (IllegalArgumentException e) {
-            throw new ValidasiException(e);
+            return Integer.parseInt(teks.trim());
+        } catch (NumberFormatException e) {
+            throw new ValidasiException("Umur harus berupa angka bulat (dalam bulan)");
+        }
+    }
+
+    private double parseBerat(String teks) throws ValidasiException {
+        if (teks == null || teks.isBlank()) {
+            throw new ValidasiException("Berat wajib diisi");
+        }
+        try {
+            // Koma maupun titik diterima sebagai pemisah desimal, misalnya 3,2 atau 3.2
+            return Double.parseDouble(teks.trim().replace(',', '.'));
+        } catch (NumberFormatException e) {
+            throw new ValidasiException("Berat harus berupa angka, misalnya 3,2");
         }
     }
 }
